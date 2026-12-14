@@ -36,7 +36,7 @@ For each endpoint:
 
 - **Accepts**: path parameters, query parameters and request body, with types, allowed values, limits, defaults and which fields are required. It also states that unknown body fields are rejected with 400.
 - **Returns**: the success status and the response body shape.
-- **Errors**: every error status a request can cause at the endpoint today (400, 401, 404, 409 where they apply), each with its response body shape. A protected endpoint lists 401. 500 is not listed per endpoint: the general part of the description says once that any endpoint may return 500 with `{ "message": "Internal server error" }`.
+- **Errors**: every error status a request can cause at the endpoint today (400, 401, 404, 409 where they apply), each with its response body shape. A protected endpoint lists 401. 500 is not listed per endpoint: the general part of the description says once that any endpoint may return 500 with `{ "message": "Internal server error" }`. The same holds for 400 on a body that is not valid JSON: any endpoint returns it, so the general part says it once, with the error under `errors.body`.
 - **Examples**: every request body has an example. The 400 validation error body (`message` plus `errors` per field) has an example. The `POST /auth/login` example holds the demo user's credentials from `README.md`, so "Try it out" logs in as the demo user without editing the body. The `POST /auth/register` example uses a different, fictional email, so sending it as is does not return 409.
 
 ### Trying requests
@@ -63,7 +63,7 @@ For each endpoint:
 ## Done when
 
 - `GET /docs` and `GET /docs/openapi.yaml` answer 200 without a session.
-- Every endpoint listed above appears on the page with its accepted input, success response and every error status a request can cause there today; the general part of the description mentions 500 once.
+- Every endpoint listed above appears on the page with its accepted input, success response and every error status a request can cause there today; the general part of the description mentions 500 and 400 for a body that is not valid JSON once each.
 - Logging in as the demo user from the page and then calling `GET /media` from the page returns the demo user's items.
 - The notes for rules 3, 12 and 15 are in the description.
 - The `CLAUDE.md` line and the `README.md` section exist.
