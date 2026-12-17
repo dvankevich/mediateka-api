@@ -11,13 +11,16 @@ A client asks `GET /media` for the current user's items ordered by rating, highe
 Done when:
 
 - `GET /media` without a sort request returns items in today's order: newest first, by creation time, then id (PRD rule 13).
-- The client can request sorting by rating and choose the direction: highest rating first, or lowest rating first.
+- The client requests sorting by rating with `sort=rating` and chooses the direction with `order`: `desc` (highest rating first) or `asc` (lowest rating first). `sort=rating` without `order` means `desc`.
+- Sorting uses the item's `rating` regardless of its status.
 - Items without a rating come after all rated items, in both directions.
 - Items with the same rating keep the default order among themselves: newest first, by creation time, then id. Items without a rating are ordered the same way among themselves. This tie order does not depend on the chosen direction.
 - Sorting by rating combines with the `status` filter and with `page` / `perPage`. Each page is a slice of the one full sorted order, so the same request on an unchanged list returns the same items on the same page.
-- An invalid sort value (an unknown field or an unknown direction) returns 400 with the error on that query parameter, in the same `{ message, errors: { field: [...] } }` shape as an invalid `status`. No items are returned.
+- An invalid sort value (an unknown `sort` field or an unknown `order` direction) returns 400 with the error on that query parameter, in the same `{ message, errors: { field: [...] } }` shape as an invalid `status`. No items are returned.
+- `order` without `sort` returns 400 with the error on `order`.
 - Unknown query parameters with other names are still ignored, as today.
-- `docs/openapi.yaml` describes the new query input, its allowed values, the order of unrated items, the tie order and the 400 for an invalid value.
+- `docs/openapi.yaml` describes `sort` and `order`, their allowed values, the `desc` default, the order of unrated items, the tie order and the 400 for an invalid value or `order` without `sort`.
+- `PRD.md` rule 13 and the "Listing" feature line describe sorting by rating.
 
 ## Edge cases
 
@@ -36,7 +39,4 @@ Done when:
 
 ## Open questions
 
-- **Query parameter names and values**: how the client asks for the sort and the direction (names, allowed values). This is a public API decision, not yet made.
-- **Direction default**: if the client asks for sorting by rating without a direction, is that a 400 or does one direction apply by default, and which?
-- **PRD rule 13**: it says "Only filtering by status is supported". How should it read once sorting by rating exists, and is it updated in the same change?
-- **Interaction with PRD rule 12**: once rule 12 is implemented, a non-completed item may keep its rating. Does sorting by rating order such items by that kept rating, or treat them as unrated? (This also depends on the rule 12 open questions in `PRD.md`.)
+None. All questions were decided with the user on 2026-12-17.

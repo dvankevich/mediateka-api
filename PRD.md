@@ -10,7 +10,7 @@ Who it is for and which client will use it: see open questions.
 
 - **Accounts**: register, log in, log out, read the current user. Session in an httpOnly cookie.
 - **Media list**: create, read one, update, delete media items, all scoped to the current user.
-- **Listing**: paginated list of the user's items, optionally filtered by status, newest first.
+- **Listing**: paginated list of the user's items, optionally filtered by status, newest first or sorted by rating.
 
 ## Business rules
 
@@ -36,7 +36,7 @@ Rules marked **not implemented** are decided but the code does not follow them y
 
 ### Listing
 
-13. Items are ordered newest first (by creation time, then id). Only filtering by status is supported.
+13. Items are ordered newest first (by creation time, then id). On request, they are sorted by rating instead, highest or lowest first (highest when no direction is given). Items without a rating come last in both directions; items with the same rating, and items without a rating, stay newest first among themselves. Only filtering by status is supported.
 14. `perPage` is 1–100, default 20; `page` starts at 1.
 15. A page past the last page returns 404. **Not implemented**: the code currently returns 200 with empty `items`.
 

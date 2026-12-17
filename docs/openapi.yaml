@@ -134,6 +134,12 @@ paths:
       description: |
         Items are ordered newest first (by creation time, then id).
 
+        With `sort=rating`, items are ordered by `rating` in the direction
+        given by `order` (`desc` when omitted). Items without a rating come
+        last in both directions. Items with the same rating, and items without
+        a rating, stay newest first among themselves. `order` without `sort`
+        returns 400.
+
         **Note (PRD rule 15):** a page past the last page currently returns
         200 with empty `items`, and so does page 1 of an empty list. Rule 15
         will make a page past the last page return 404; whether page 1 of an
@@ -146,6 +152,23 @@ paths:
           required: false
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: sort
+          in: query
+          required: false
+          description: Sort by this field instead of newest first.
+          schema:
+            type: string
+            enum: [rating]
+        - name: order
+          in: query
+          required: false
+          description: |
+            Sort direction. Allowed only together with `sort`; `order`
+            without `sort` returns 400. When `sort` is given and `order` is
+            omitted, the direction is `desc`.
+          schema:
+            type: string
+            enum: [asc, desc]
         - name: page
           in: query
           required: false
