@@ -6,7 +6,7 @@ REST API for a personal media list (books, movies, series, games). Express 5, Pr
 
 - `PRD.md`: product scope, business rules and open questions. Read it before changing any behavior of `/media` or `/auth`, and when a rule in the code looks odd. Some rules there are marked **not implemented**: the code does not match them yet.
 - `ROADMAP.md`: planned tasks in priority order. Read it when choosing the next task or when asked what to work on next.
-- `docs/openapi.yaml`: the OpenAPI description served at `/docs`. Update it in the same change whenever an endpoint, its accepted input, its responses or its error statuses change.
+- `docs/openapi.yaml`: the OpenAPI description served at `/docs`. Every API change updates this file in the same change: a new, changed or removed endpoint, its accepted input, its responses or its error statuses.
 - `specs/`: one spec per feature. Read the feature's spec before you implement or change that feature.
 
 ## Checks
