@@ -31,6 +31,7 @@ export const updateMediaSchema = z
 export const listMediaQuerySchema = z
   .object({
     status: mediaStatusSchema.optional(),
+    type: mediaTypeSchema.optional(),
     sort: z.enum(["rating"]).optional(),
     order: z.enum(["asc", "desc"]).optional(),
     page: z.coerce.number().int().min(1).default(1),
@@ -39,6 +40,12 @@ export const listMediaQuerySchema = z
   .refine((query) => query.order === undefined || query.sort !== undefined, {
     error: "order requires sort",
     path: ["order"],
+    // Run even when other fields are invalid, so one 400 lists every error;
+    // skip only when sort or order already have their own issues.
+    when: (payload) =>
+      !payload.issues.some(
+        (issue) => issue.path?.[0] === "sort" || issue.path?.[0] === "order",
+      ),
   });
 
 export const mediaIdParamsSchema = z.object({
@@ -46,6 +53,7 @@ export const mediaIdParamsSchema = z.object({
 });
 
 export type MediaStatusValue = z.infer<typeof mediaStatusSchema>;
+export type MediaTypeValue = z.infer<typeof mediaTypeSchema>;
 export type CreateMediaInput = z.infer<typeof createMediaSchema>;
 export type UpdateMediaInput = z.infer<typeof updateMediaSchema>;
 export type ListMediaQuery = z.infer<typeof listMediaQuerySchema>;

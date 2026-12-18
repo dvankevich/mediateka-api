@@ -140,6 +140,10 @@ paths:
         a rating, stay newest first among themselves. `order` without `sort`
         returns 400.
 
+        With `type`, only items of that type are returned. `type` combines
+        with `status`, `sort` / `order` and paging; `totalItems` and
+        `totalPages` count only the matching items.
+
         **Note (PRD rule 15):** a page past the last page currently returns
         200 with empty `items`, and so does page 1 of an empty list. Rule 15
         will make a page past the last page return 404; whether page 1 of an
@@ -152,6 +156,14 @@ paths:
           required: false
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: type
+          in: query
+          required: false
+          description: |
+            Return only items of this type. One type per request. An unknown,
+            empty or repeated value returns 400.
+          schema:
+            $ref: "#/components/schemas/MediaType"
         - name: sort
           in: query
           required: false
