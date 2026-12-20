@@ -4,7 +4,7 @@
 
 A REST API where each user keeps a personal list of books, movies, series and games they plan to consume, are consuming, or have finished, with an optional rating for finished ones. There is no frontend; clients talk to the API over HTTP with a session cookie. It is a learning project with fictional data.
 
-Who it is for and which client will use it: see open questions.
+Each user is a separate person with their own personal list (confirmed by the customer). Which client will use the API: see open questions.
 
 ## Features
 
@@ -49,9 +49,70 @@ Rules marked **not implemented** are decided but the code does not follow them y
 
 ## Open questions
 
-- Who is the product for, and which client will use the API (learning project only, or a real frontend)?
+- Which client will use the API (learning project only, or a real frontend)?
 - What feature or rule comes next?
 - Rule 3: is title uniqueness case-sensitive, and does "Dune" equal "dune"? What error status for a duplicate (409?)
 - Rule 12: when a reopened item keeps its rating and is completed again without a rating, is the kept rating preserved or cleared?
 - Rule 12: what should a non-completed item that kept a rating show, and may it be changed while not completed?
 - Rule 15: does an empty list (no items at all) return 404 for page 1, or 200 with empty `items`?
+
+## Rules found in the code
+
+Rules the code enforces, found by reading it on 2026-12-20 at commit `533e0aa`. Line numbers drift as the code changes: confirm each location before relying on it. The PRD column names the matching business rule; **not in PRD** marks behavior no rule above decides yet; **conflicts** marks code that breaks a rule above.
+
+### Media items
+
+| #   | Rule in the code                                                                                                                       | Where                                                                          | PRD              |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------- |
+| C1  | Every `/media` route requires a valid session; without one the answer is 401 `Unauthorized`.                                           | `src/media/media.router.ts:14`, `src/middleware/authenticate.ts:40-44`         | not in PRD       |
+| C2  | Every media query filters by `userId`; a missing or another user's item answers 404 `Media item not found` on read, update and delete. | `src/media/media.service.ts:51`, `:79-88`, `:113-117`, `:132-138`              | 1                |
+| C3  | Title is trimmed, then must be 1–100 characters.                                                                                       | `src/media/media.schema.ts:7`                                                  | 2                |
+| C4  | Type is one of the `MediaType` enum values; status is one of `MediaStatus`, default `planned`.                                         | `src/media/media.schema.ts:4-5`, `:14`; `prisma/schema.prisma:11-22`, `:46`    | 2                |
+| C5  | Titles are not unique: no constraint or check exists.                                                                                  | `prisma/schema.prisma:42-55`                                                   | conflicts with 3 |
+| C6  | Any status may change to any other status; no transition check exists.                                                                 | `src/media/completion-rule.ts:20`                                              | 4                |
+| C7  | Unknown body fields answer 400, one `Unrecognized key` error per field.                                                                | `src/media/media.schema.ts:11`, `:19`; `src/middleware/error-handler.ts:13-23` | not in PRD       |
+| C8  | An update body must contain at least one field; `{}` answers 400.                                                                      | `src/media/media.schema.ts:25-29`                                              | not in PRD       |
+| C9  | Title and type can both be changed by an update.                                                                                       | `src/media/media.schema.ts:20-21`, `src/media/media.service.ts:118`            | not in PRD       |
+| C10 | The `:id` param must be an integer from 1 to 2147483647; anything else answers 400, not 404.                                           | `src/media/media.schema.ts:51-53`                                              | not in PRD       |
+| C11 | Responses never include `userId`.                                                                                                      | `src/media/media.service.ts:15-24`                                             | not in PRD       |
+| C12 | Create answers 201 with the item; delete answers 204 with no body.                                                                     | `src/media/media.controller.ts:46`, `:64`                                      | not in PRD       |
+| C13 | Deleting a user deletes their sessions and media items (no endpoint does it yet).                                                      | `prisma/schema.prisma:37`, `:50`                                               | not in PRD       |
+
+### Completion and rating
+
+| #   | Rule in the code                                                                                                              | Where                                       | PRD               |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------- |
+| C14 | Rating is an integer from 1 to 5; `null` is rejected, so a rating cannot be removed by any request.                           | `src/media/media.schema.ts:9`, `:15`, `:23` | 5, 11             |
+| C15 | A rating sent while the resulting status is not `completed` answers 400 on `rating`.                                          | `src/media/completion-rule.ts:22-31`        | 6                 |
+| C16 | Any status other than `completed` clears `rating` and `completedAt`.                                                          | `src/media/completion-rule.ts:32`           | conflicts with 12 |
+| C17 | An item that is already `completed` keeps its `completedAt`; a sent rating replaces the old one, otherwise the old one stays. | `src/media/completion-rule.ts:35-41`        | 9, 11             |
+| C18 | An item that becomes `completed` gets `completedAt` = now; the rating is optional.                                            | `src/media/completion-rule.ts:43`           | 7, 8, 10          |
+| C19 | Clients cannot send `completedAt`: it is not in the body schemas, so it answers 400 as an unknown field.                      | `src/media/media.schema.ts:11-24`           | 8                 |
+| C20 | An item created as `completed` has `completedAt` equal to `createdAt`.                                                        | `src/media/media.service.ts:94-102`         | not in PRD        |
+
+### Listing
+
+| #   | Rule in the code                                                                                              | Where                                                              | PRD               |
+| --- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------- |
+| C21 | Default order is `createdAt` desc, then `id` desc.                                                            | `src/media/media.service.ts:52-55`                                 | 13                |
+| C22 | `sort=rating` puts rating first, `desc` when `order` is absent, unrated items last in both directions.        | `src/media/media.service.ts:56-59`                                 | 13                |
+| C23 | `sort` accepts only `rating`; `order` accepts `asc` or `desc`; `order` without `sort` answers 400 on `order`. | `src/media/media.schema.ts:35-36`, `:40-49`                        | not in PRD        |
+| C24 | `status` and `type` filters combine; each takes one value.                                                    | `src/media/media.schema.ts:33-34`, `src/media/media.service.ts:51` | 13                |
+| C25 | `page` is an integer ≥ 1, default 1; `perPage` is 1–100, default 20.                                          | `src/media/media.schema.ts:37-38`                                  | 14                |
+| C26 | A page past the last answers 200 with empty `items`; an empty list has `totalPages` 0.                        | `src/media/media.service.ts:60-76`                                 | conflicts with 15 |
+| C27 | Unknown query keys are ignored.                                                                               | `src/media/media.schema.ts:31`                                     | not in PRD        |
+
+### Accounts and sessions
+
+| #   | Rule in the code                                                                                                                                 | Where                                                                                               | PRD        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ---------- |
+| C28 | Email must be a valid address and is lowercased before storage and lookup.                                                                       | `src/auth/auth.schema.ts:3`                                                                         | 16         |
+| C29 | Register requires a password of at least 8 characters; login accepts any non-empty password.                                                     | `src/auth/auth.schema.ts:7`, `:12`                                                                  | 16         |
+| C30 | A taken email answers 409 `Email is already taken`.                                                                                              | `src/auth/auth.service.ts:47-53`                                                                    | not in PRD |
+| C31 | Register logs the user in: it creates a session, sets the cookie and answers 201.                                                                | `src/auth/auth.service.ts:45`, `src/auth/auth.controller.ts:15-17`                                  | not in PRD |
+| C32 | A wrong email or password answers 401 `Invalid email or password`; an unknown email is still compared against a dummy hash to keep timing equal. | `src/auth/auth.service.ts:11-14`, `:58-68`                                                          | 17         |
+| C33 | A session lasts 7 days from creation; the cookie `maxAge` matches; use does not extend it.                                                       | `src/auth/auth.service.ts:9`, `:32`, `:77-96`; `src/middleware/authenticate.ts:24-29`               | 18         |
+| C34 | An expired session is deleted when it is next used, and the request answers 401.                                                                 | `src/auth/auth.service.ts:91-94`                                                                    | not in PRD |
+| C35 | Logout needs no valid session: it deletes the current session if any, clears the cookie and always answers 204.                                  | `src/auth/auth.router.ts:11`, `src/auth/auth.controller.ts:29-36`, `src/auth/auth.service.ts:73-75` | 18         |
+| C36 | Only the SHA-256 hash of a session token is stored.                                                                                              | `src/auth/auth.service.ts:27-30`, `src/helpers/hash-token.ts:3-5`                                   | not in PRD |
+| C37 | The session cookie is `httpOnly`, `sameSite=lax`, path `/`, and `secure` only in production.                                                     | `src/middleware/authenticate.ts:12-17`                                                              | not in PRD |
