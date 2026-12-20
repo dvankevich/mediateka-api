@@ -144,10 +144,8 @@ paths:
         with `status`, `sort` / `order` and paging; `totalItems` and
         `totalPages` count only the matching items.
 
-        **Note (PRD rule 15):** a page past the last page currently returns
-        200 with empty `items`, and so does page 1 of an empty list. Rule 15
-        will make a page past the last page return 404; whether page 1 of an
-        empty list will too is not decided yet.
+        A page past the last page returns 200 with empty `items`, and so does
+        page 1 of an empty list.
       security:
         - sessionCookie: []
       parameters:
@@ -214,9 +212,7 @@ paths:
         A `rating` is allowed only when `status` is `completed`. A completed
         item gets `completedAt` set by the server.
 
-        **Note (PRD rule 3):** duplicate titles for the same user and type are
-        currently accepted. Rule 3 will reject them; the error status is not
-        decided yet.
+        Duplicate titles for the same user and type are accepted.
       security:
         - sessionCookie: []
       requestBody:
@@ -271,13 +267,10 @@ paths:
         `completed` or becomes `completed` in this request. An item that
         becomes `completed` gets a new `completedAt`; an item that is already
         `completed` keeps it, and a provided rating replaces the old one.
+        Moving a `completed` item to another status clears `rating` and
+        `completedAt`.
 
-        **Note (PRD rule 12):** moving a `completed` item to another status
-        currently clears `rating` and `completedAt`. Rule 12 will keep both.
-
-        **Note (PRD rule 3):** duplicate titles for the same user and type are
-        currently accepted. Rule 3 will reject them; the error status is not
-        decided yet.
+        Duplicate titles for the same user and type are accepted.
       security:
         - sessionCookie: []
       requestBody:

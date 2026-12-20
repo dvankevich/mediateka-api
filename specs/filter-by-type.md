@@ -25,7 +25,7 @@ Done when:
 ## Edge cases
 
 - **No items of that type**, or none matching `type` together with `status`: 200 with empty `items`, `totalItems` 0, the same response as an empty list today.
-- **Page past the last page** of the filtered list: same response as today without the filter (PRD rule 15 is not part of this task).
+- **Page past the last page** of the filtered list: same response as today without the filter (an open question in `PRD.md`, rule 15).
 - **Filter with sorting by rating, and no rated items among the matches**: the order is the default, newest first, as the sort-by-rating spec already defines for this case.
 
 ## Out of scope
@@ -34,7 +34,7 @@ Done when:
 - Item counts per type.
 - Sorting by type.
 - Searching or filtering by title.
-- Changes to PRD rule 3 (title uniqueness), rule 12 (rating after leaving `completed`) and rule 15 (page past the last page).
+- Title uniqueness and the response for a page past the last page (open questions in `PRD.md`, rules 3 and 15).
 
 ## Open questions
 

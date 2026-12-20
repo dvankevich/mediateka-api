@@ -24,17 +24,17 @@ Done when:
 
 ## Edge cases
 
-- **No rated items** (for example, `status=planned`, where items currently never have a rating): sorting by rating returns the same order as the default, newest first, in both directions.
+- **No rated items** (for example, `status=planned`, where items never have a rating): sorting by rating returns the same order as the default, newest first, in both directions.
 - **All items share one rating**: the order is the default, newest first, in both directions.
 - **Empty list**: same response as today without sorting.
-- **Page past the last page**: same response as today without sorting (PRD rule 15 is not part of this task).
+- **Page past the last page**: same response as today without sorting (an open question in `PRD.md`, rule 15).
 - **Rated and unrated items split across a page boundary**: the last rated items end one page and the unrated items continue on the next; no item appears twice or is skipped across pages of one unchanged list.
 
 ## Out of scope
 
 - Sorting by any other field (`title`, `completedAt`, `updatedAt`), and oldest-first order by creation time.
 - Sorting by several fields chosen by the client.
-- Changes to PRD rule 12 (rating after leaving `completed`) and rule 15 (page past the last page).
+- The response for a page past the last page (an open question in `PRD.md`, rule 15).
 - Filtering by type (a separate roadmap task).
 
 ## Open questions
